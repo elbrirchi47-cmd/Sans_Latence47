@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#04070d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>SANS_LATENCE47 | Programme Interne Continu &amp; Wallet Développeur Indexé</title>
+  <style>
+    :root {
+      --bg-main: #04070d;
+      --bg-card: #0b111e;
+      --bg-inset: #060a12;
+      --border: #1b2840;
+      --text-main: #e2e8f0;
+      --text-muted: #7c8ba1;
+      --accent: #00f0ff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, Consolas, monospace;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 14px;
+    }
+
+    header {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      color: var(--accent);
+      letter-spacing: 1px;
+    }
+
+    .brand p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .status-pill.paused {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fbbf24;
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #10b981;
+      animation: blink 1s infinite ease-in-out;
+    }
+
+    .status-pill.paused .pulse-dot {
+      background: #f59e0b;
+      animation: none;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+      flex: 1;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-title {
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #94a3b8;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--bg-inset);
+      border: 1px solid #141f33;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .kpi-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 68px;
+      background: var(--bg-inset);
+      border: 1px solid #141f33;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .wallet-box {
+      background: var(--bg-inset);
+      border: 1px dashed #2b3f63;
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .wallet-box label {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .wallet-address {
+      font-size: 0.78rem;
+      color: #fbbf24;
+      word-break: break-all;
+      font-weight: 600;
+    }
+
+    .form-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: var(--bg-inset);
+      border: 1px solid #243452;
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      outline: none;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 74px;
+      font-family: Consolas, monospace;
+      font-size: 0.75rem;
+      color: #a5f3fc;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      flex: 1;
+      min-width: 115px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.15s;
+      background: var(--accent);
+      color: #04070d;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button.btn-sec {
+      background: #172338;
+      color: var(--text-main);
+      border: 1px solid #293c5e;
+    }
+
+    button.btn-ok {
+      background: var(--success);
+      color: #04070d;
+    }
+
+    button.btn-warn {
+      background: var(--warning);
+      color: #04070d;
+    }
+
+    .console-log {
+      background: #020408;
+      border: 1px solid #141f33;
+      border-radius: 8px;
+      padding: 10px;
+      height: 145px;
+      overflow-y: auto;
+      font-size: 0.74rem;
+      line-height: 1.45;
+      color: #38bdf8;
+    }
+
+    .tx-list {
+      background: #020408;
+      border: 1px solid #141f33;
+      border-radius: 8px;
+      padding: 8px 10px;
+      height: 145px;
+      overflow-y: auto;
+      font-size: 0.72rem;
+      color: #cbd5e1;
+    }
+
+    .tx-item {
+      padding: 6px 0;
+      border-bottom: 1px solid #101929;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tx-item:last-child {
+      border-bottom: none;
+    }
+
+    .idx-tag {
+      background: #142238;
+      color: #38bdf8;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      padding: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>SANS_LATENCE47 // CORE v4.7</h1>
+      <p>Fichier : <strong>SANS_LATENCE47.html</strong> (Indexé) • Programme Intérieur &amp; Exécution Continue</p>
+    </div>
+    <div id="statusBadge" class="status-pill">
+      <span class="pulse-dot"></span>
+      <span id="statusLabel">MOTEUR CONTINU ACTIF</span>
+    </div>
+  </header>
+
+  <main class="dashboard">
+
+    <!-- PANEL 1 : MOTEUR CONTINU & PROGRAMME INTÉRIEUR -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>1. Moteur Continu &amp; Programme Intérieur</span>
+        <span id="workerMode" style="font-size:0.7rem;color:#34d399;">60HZ + WORKER</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-value" id="kpiFps">60 Hz</div>
+          <div class="kpi-label">CADENCE TEMPS RÉEL</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value" id="kpiLatency">0.01 ms</div>
+          <div class="kpi-label">LATENCE BOUCLE</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value" id="kpiCycles">0</div>
+          <div class="kpi-label">CYCLES EXÉCUTÉS</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value" id="kpiUptime">00:00:00</div>
+          <div class="kpi-label">DURÉE CONTINUE</div>
+        </div>
+      </div>
+
+      <canvas id="waveCanvas" width="400" height="68"></canvas>
+
+      <div class="wallet-box">
+        <label>ROUTINE INTERNE EXÉCUTÉE EN CONTINU (PROGRAMME INTÉRIEUR)</label>
+        <textarea id="internalRoutine" spellcheck="false">// Programme intérieur exécuté automatiquement à chaque cycle
+return {
+  flux: (cycle * 0.0047).toFixed(4),
+  checksum: (cycle ^ 47).toString(16).toUpperCase()
+};</textarea>
+      </div>
+
+      <div class="btn-row">
+        <button id="btnToggle" onclick="toggleEngine()">PAUSE MOTEUR</button>
+        <button class="btn-sec" onclick="applyInternalRoutine()">APPLIQUER CODE</button>
+        <button class="btn-sec" onclick="resetEngine()">RESET</button>
+      </div>
+
+      <div class="console-log" id="consoleLog"></div>
+    </section>
+
+    <!-- PANEL 2 : WALLET DÉVELOPPEUR INDEXÉ -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>2. Wallet Développeur Indexé</span>
+        <span id="walletIndexBadge" style="font-size:0.7rem;color:#fbbf24;">INDEX #1</span>
+      </div>
+
+      <div class="wallet-box">
+        <label>ADRESSE WALLET DÉVELOPPEUR (NATIVE SEGWIT SANDBOX)</label>
+        <div class="wallet-address" id="walletAddr">Initialisation...</div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-value" id="walletBalance" style="color:#10b981;">0.000000</div>
+          <div class="kpi-label">SOLDE DEV (SL47)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value" id="walletTxCount">0</div>
+          <div class="kpi-label">ENTRÉES INDEXÉES</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <input type="text" id="txLabel" placeholder="Tag signature (ex: Build_47)">
+        <input type="text" id="searchIdx" oninput="renderWallet()" placeholder="Rechercher index (#1, TX-...)">
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-ok" onclick="signDevTransaction()">SIGNER &amp; INDEXER</button>
+        <button class="btn-sec" onclick="copyAddress()">COPIER ADRESSE</button>
+        <button class="btn-warn" onclick="regenerateWallet()">NOUVEAU WALLET</button>
+      </div>
+
+      <div class="tx-list" id="txHistory"></div>
+    </section>
+
+    <!-- PANEL 3 : TÉLÉCHARGEMENT & EXÉCUTABLES INTERNES -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>3. Téléchargement Programme &amp; Exécutables</span>
+        <span style="font-size:0.7rem;color:#38bdf8;">MOBILE &amp; PC</span>
+      </div>
+
+      <p style="font-size:0.78rem;color:var(--text-muted);line-height:1.45;">
+        Téléchargez l'application complète <strong>SANS_LATENCE47.html</strong> (incluant votre programme intérieur et l'état du wallet), la copie <strong>index.html</strong> ou les lanceurs directs :
+      </p>
+
+      <div class="btn-row">
+        <button onclick="downloadFullPackagedHtml('SANS_LATENCE47.html')">TÉLÉCHARGER SANS_LATENCE47.HTML</button>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-sec" onclick="downloadFullPackagedHtml('index.html')">TÉLÉCHARGER INDEX.HTML</button>
+        <button class="btn-sec" onclick="downloadInternalScript()">PROGRAMME INTÉRIEUR (.JS)</button>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-sec" onclick="downloadWindowsExeLauncher()">EXÉCUTABLE WINDOWS (.BAT)</button>
+        <button class="btn-sec" onclick="downloadUnixLauncher()">EXÉCUTABLE LINUX/MAC (.SH)</button>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-sec" onclick="exportBackupJson()">EXPORT INDEX WALLET (.JSON)</button>
+      </div>
+
+      <div class="wallet-box" style="margin-top:auto;">
+        <label>AUTONOMIE &amp; PORTABILITÉ</label>
+        <div style="font-size:0.73rem;color:#94a3b8;line-height:1.4;">
+          • <strong>Programme Intérieur Inclus :</strong> Le téléchargement de <code>SANS_LATENCE47.html</code> embarque votre code interne et votre wallet indexé directement dans le fichier.<br>
+          • <strong>Mobile &amp; Ordinateur :</strong> Fonctionne 100 % hors-ligne sans serveur externe.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    SANS_LATENCE47.html • Interface Continue • Programme Intérieur &amp; Wallet Développeur Indexé
+  </footer>
+
+  <!-- ÉTAT EMBARQUÉ POUR EXPORT PORTABLE -->
+  <script id="embeddedState" type="application/json">null</script>
+
+  <script>
+    const STORAGE_KEY = 'SANS_LATENCE47_INDEXED_V3';
+
+    function generateHexId(len) {
+      const chars = '0123456789abcdef';
+      let out = '';
+      for (let i = 0; i < len; i++) {
+        out += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return out;
+    }
+
+    function createDefaultWallet() {
+      return {
+        address: 'bc1q47dev' + generateHexId(26) + 'sl47',
+        balance: 1.000000,
+        txCount: 1,
+        history: [
+          {
+            idx: 1,
+            id: 'TX-' + generateHexId(8).toUpperCase(),
+            label: 'GENESIS_INDEX_47',
+            amount: '+1.000000',
+            time: new Date().toLocaleTimeString()
+          }
+        ]
+      };
+    }
+
+    let appState = {
+      cycles: 0,
+      startTime: Date.now(),
+      routineCode: document.getElementById('internalRoutine').value,
+      wallet: createDefaultWallet()
+    };
+
+    // Chargement prioritaire depuis l'état embarqué (si fichier téléchargé) ou localStorage
+    try {
+      const embeddedEl = document.getElementById('embeddedState');
+      const embeddedData = embeddedEl && embeddedEl.textContent.trim() !== 'null'
+        ? JSON.parse(embeddedEl.textContent)
+        : null;
+      const saved = localStorage.getItem(STORAGE_KEY);
+
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.wallet) appState = parsed;
+      } else if (embeddedData && embeddedData.wallet) {
+        appState = embeddedData;
+      }
+      if (appState.routineCode) {
+        document.getElementById('internalRoutine').value = appState.routineCode;
+      }
+    } catch (e) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    const dom = {
+      statusBadge: document.getElementById('statusBadge'),
+      statusLabel: document.getElementById('statusLabel'),
+      kpiFps: document.getElementById('kpiFps'),
+      kpiLatency: document.getElementById('kpiLatency'),
+      kpiCycles: document.getElementById('kpiCycles'),
+      kpiUptime: document.getElementById('kpiUptime'),
+      btnToggle: document.getElementById('btnToggle'),
+      consoleLog: document.getElementById('consoleLog'),
+      walletAddr: document.getElementById('walletAddr'),
+      walletBalance: document.getElementById('walletBalance'),
+      walletTxCount: document.getElementById('walletTxCount'),
+      walletIndexBadge: document.getElementById('walletIndexBadge'),
+      txLabel: document.getElementById('txLabel'),
+      searchIdx: document.getElementById('searchIdx'),
+      txHistory: document.getElementById('txHistory'),
+      internalRoutine: document.getElementById('internalRoutine'),
+      canvas: document.getElementById('waveCanvas')
+    };
+
+    function writeLog(message, color = '#38bdf8') {
+      const now = new Date().toLocaleTimeString();
+      const line = document.createElement('div');
+      line.style.color = color;
+      line.textContent = `[${now}] ${message}`;
+      dom.consoleLog.prepend(line);
+      while (dom.consoleLog.children.length > 45) {
+        dom.consoleLog.removeChild(dom.consoleLog.lastChild);
+      }
+    }
+
+    // Compilation de la routine interne exécutée à chaque cycle
+    let compiledRoutine = null;
+    function applyInternalRoutine(silent = false) {
+      const code = dom.internalRoutine.value;
+      try {
+        compiledRoutine = new Function('cycle', 'wallet', code);
+        appState.routineCode = code;
+        saveState();
+        if (!silent) writeLog('Programme intérieur compilé et actif dans la boucle.', '#34d399');
+      } catch (err) {
+        compiledRoutine = null;
+        writeLog('Erreur syntaxe programme intérieur : ' + err.message, '#ef4444');
+      }
+    }
+    applyInternalRoutine(true);
+
+    function renderWallet() {
+      dom.walletAddr.textContent = appState.wallet.address;
+      dom.walletBalance.textContent = appState.wallet.balance.toFixed(6);
+      dom.walletTxCount.textContent = appState.wallet.txCount;
+      dom.walletIndexBadge.textContent = 'INDEX #' + appState.wallet.txCount;
+
+      const filter = (dom.searchIdx.value || '').trim().toLowerCase();
+      dom.txHistory.innerHTML = '';
+
+      appState.wallet.history
+        .filter(tx => {
+          if (!filter) return true;
+          return (
+            ('#' + tx.idx).includes(filter) ||
+            tx.id.toLowerCase().includes(filter) ||
+            tx.label.toLowerCase().includes(filter)
+          );
+        })
+        .slice(0, 25)
+        .forEach(tx => {
+          const row = document.createElement('div');
+          row.className = 'tx-item';
+          row.innerHTML = `<span><span class="idx-tag">#${tx.idx}</span> <strong>${tx.id}</strong> • ${tx.label}</span><span style="color:#10b981;">${tx.amount}</span>`;
+          dom.txHistory.appendChild(row);
+        });
+    }
+
+    function signDevTransaction(customLabel = null, reward = 0.004700) {
+      const label = customLabel || dom.txLabel.value.trim() || 'DEV_SIG_47';
+      const nextIdx = appState.wallet.txCount + 1;
+      const txId = 'TX-' + generateHexId(8).toUpperCase();
+
+      appState.wallet.balance = Number((appState.wallet.balance + reward).toFixed(6));
+      appState.wallet.txCount = nextIdx;
+      appState.wallet.history.unshift({
+        idx: nextIdx,
+        id: txId,
+        label: label,
+        amount: '+' + reward.toFixed(6),
+        time: new Date().toLocaleTimeString()
+      });
+
+      if (appState.wallet.history.length > 100) {
+        appState.wallet.history.pop();
+      }
+      if (!customLabel) dom.txLabel.value = '';
+      saveState();
+      renderWallet();
+      writeLog(`Index #${nextIdx} [${txId}] (${label}) : +${reward.toFixed(6)} SL47`, '#10b981');
+    }
+
+    function copyAddress() {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(appState.wallet.address);
+        writeLog('Adresse Wallet copiée.', '#fbbf24');
+      } else {
+        writeLog('Adresse : ' + appState.wallet.address, '#fbbf24');
+      }
+    }
+
+    function regenerateWallet() {
+      appState.wallet = createDefaultWallet();
+      saveState();
+      renderWallet();
+      writeLog('Nouveau Wallet Développeur réinitialisé à Index #1.', '#f59e0b');
+    }
+
+    let isRunning = true;
+    let frameCounter = 0;
+    let lastFpsCheck = performance.now();
+    let latencyHistory = new Array(50).fill(0.02);
+    const ctx = dom.canvas.getContext('2d');
+
+    let bgWorker = null;
+    try {
+      const workerCode = `
+        let active = true;
+        self.onmessage = e => { if (e.data === 'toggle') active = !active; };
+        setInterval(() => { if (active) self.postMessage('tick'); }, 100);
+      `;
+      const workerBlob = new Blob([workerCode], { type: 'application/javascript' });
+      bgWorker = new Worker(URL.createObjectURL(workerBlob));
+      bgWorker.onmessage = () => {
+        if (isRunning && document.hidden) {
+          appState.cycles += 6;
+          if (compiledRoutine) {
+            try { compiledRoutine(appState.cycles, appState.wallet); } catch (e) {}
+          }
+          if (appState.cycles % 600 === 0) {
+            signDevTransaction('AUTO_BG_CYCLE', 0.000047);
+          }
+          dom.kpiCycles.textContent = appState.cycles.toLocaleString('fr-FR');
+        }
+      };
+    } catch (err) {
+      document.getElementById('workerMode').textContent = 'MAIN THREAD';
+    }
+
+    function formatUptime(ms) {
+      const totalSec = Math.floor(ms / 1000);
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function drawTelemetryWave() {
+      const w = dom.canvas.width;
+      const h = dom.canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = '#132038';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2);
+      ctx.lineTo(w, h / 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = isRunning ? '#00f0ff' : '#f59e0b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const step = w / (latencyHistory.length - 1);
+      latencyHistory.forEach((val, idx) => {
+        const x = idx * step;
+        const normalized = Math.min(val / 2.0, 1);
+        const y = h - 10 - normalized * (h - 20);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    function engineLoop(now) {
+      if (isRunning) {
+        const tStart = performance.now();
+
+        appState.cycles += 1;
+        frameCounter += 1;
+
+        let routineResult = null;
+        if (compiledRoutine) {
+          try {
+            routineResult = compiledRoutine(appState.cycles, appState.wallet);
+          } catch (e) {}
+        }
+
+        if (appState.cycles % 600 === 0) {
+          const tag = routineResult && routineResult.checksum
+            ? 'AUTO_47_' + routineResult.checksum
+            : 'AUTO_TICK_47';
+          signDevTransaction(tag, 0.000047);
+        }
+
+        const execTime = Math.max(0.01, performance.now() - tStart);
+        latencyHistory.push(execTime);
+        latencyHistory.shift();
+
+        if (now - lastFpsCheck >= 500) {
+          const currentHz = Math.round((frameCounter * 1000) / (now - lastFpsCheck));
+          dom.kpiFps.textContent = currentHz + ' Hz';
+          dom.kpiLatency.textContent = execTime.toFixed(2) + ' ms';
+          dom.kpiUptime.textContent = formatUptime(Date.now() - appState.startTime);
+          frameCounter = 0;
+          lastFpsCheck = now;
+          saveState();
+        }
+
+        dom.kpiCycles.textContent = appState.cycles.toLocaleString('fr-FR');
+        drawTelemetryWave();
+      }
+      requestAnimationFrame(engineLoop);
+    }
+
+    function toggleEngine() {
+      isRunning = !isRunning;
+      if (bgWorker) bgWorker.postMessage('toggle');
+
+      if (isRunning) {
+        dom.statusBadge.classList.remove('paused');
+        dom.statusLabel.textContent = 'MOTEUR CONTINU ACTIF';
+        dom.btnToggle.textContent = 'PAUSE MOTEUR';
+        writeLog('Moteur continu relancé.', '#00f0ff');
+      } else {
+        dom.statusBadge.classList.add('paused');
+        dom.statusLabel.textContent = 'MOTEUR EN PAUSE';
+        dom.btnToggle.textContent = 'REPRENDRE MOTEUR';
+        drawTelemetryWave();
+        writeLog('Moteur en pause.', '#f59e0b');
+      }
+    }
+
+    function resetEngine() {
+      appState.cycles = 0;
+      appState.startTime = Date.now();
+      saveState();
+      dom.kpiCycles.textContent = '0';
+      dom.kpiUptime.textContent = '00:00:00';
+      writeLog('Compteurs réinitialisés.', '#ef4444');
+    }
+
+    function downloadBlob(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      writeLog(`Fichier généré et téléchargé : ${filename}`, '#34d399');
+    }
+
+    // Télécharge le fichier HTML complet en embarquant l'état courant et le programme intérieur
+    function downloadFullPackagedHtml(filename) {
+      const clone = document.documentElement.cloneNode(true);
+      const embeddedScript = clone.querySelector('#embeddedState');
+      if (embeddedScript) {
+        embeddedScript.textContent = JSON.stringify(appState);
+      }
+      const textarea = clone.querySelector('#internalRoutine');
+      if (textarea) {
+        textarea.textContent = dom.internalRoutine.value;
+      }
+      const source = '<!DOCTYPE html>\n' + clone.outerHTML;
+      downloadBlob(filename, source, 'text/html;charset=utf-8');
+    }
+
+    function downloadInternalScript() {
+      const jsContent = [
+        '// Programme intérieur autonome SANS_LATENCE47',
+        'let cycle = 0;',
+        'function routine(cycle, wallet) {',
+        dom.internalRoutine.value,
+        '}',
+        'setInterval(() => {',
+        '  cycle++;',
+        '  const res = routine(cycle, {});',
+        '  if (cycle % 60 === 0) console.log("Cycle:", cycle, res);',
+        '}, 16);'
+      ].join('\n');
+      downloadBlob('SANS_LATENCE47_interne.js', jsContent, 'application/javascript;charset=utf-8');
+    }
+
+    function downloadWindowsExeLauncher() {
+      const batScript = [
+        '@echo off',
+        'title SANS_LATENCE47 - Lanceur Continu',
+        'cd /d "%~dp0"',
+        'if exist "SANS_LATENCE47.html" (',
+        '  start "" "SANS_LATENCE47.html"',
+        ') else if exist "index.html" (',
+        '  start "" "index.html"',
+        ') else (',
+        '  echo Fichier SANS_LATENCE47.html introuvable.',
+        '  pause',
+        ')',
+        'exit'
+      ].join('\r\n');
+      downloadBlob('SANS_LATENCE47_WIN.bat', batScript, 'application/x-msdos-program');
+    }
+
+    function downloadUnixLauncher() {
+      const shScript = [
+        '#!/usr/bin/env bash',
+        'DIR="$(cd "$(dirname "$0")" && pwd)"',
+        'if [ -f "$DIR/SANS_LATENCE47.html" ]; then',
+        '  xdg-open "$DIR/SANS_LATENCE47.html" 2>/dev/null || open "$DIR/SANS_LATENCE47.html"',
+        'elif [ -f "$DIR/index.html" ]; then',
+        '  xdg-open "$DIR/index.html" 2>/dev/null || open "$DIR/index.html"',
+        'fi'
+      ].join('\n');
+      downloadBlob('SANS_LATENCE47_UNIX.sh', shScript, 'application/x-sh');
+    }
+
+    function exportBackupJson() {
+      const backup = {
+        programme: 'SANS_LATENCE47',
+        exportedAt: new Date().toISOString(),
+        cycles: appState.cycles,
+        routineCode: appState.routineCode,
+        wallet: appState.wallet
+      };
+      downloadBlob('SANS_LATENCE47_index.json', JSON.stringify(backup, null, 2), 'application/json');
+    }
+
+    renderWallet();
+    writeLog('SANS_LATENCE47.html prêt : moteur continu et programme intérieur actifs.', '#00f0ff');
+    requestAnimationFrame(engineLoop);
+  </script>
+</body>
+</html>
